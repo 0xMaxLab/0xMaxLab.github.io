@@ -11,7 +11,7 @@ Everything is in the `CONFIG` block at the top of `app.js`:
 username/host, bio, fastfetch lines (About Me), social links/handles, now-playing text, lockscreen facts.
 
 ## Assets
-- `assets/bg/` – wallpaper (public domain), sources in CREDITS.md
+- `assets/bg/` – animated wallpaper (MP4/WebM + still image), see CREDITS.md (not freely licensed!)
 - `assets/vendor/` – self-hosted JetBrains Mono + Font Awesome (no Google/CDN requests)
 - Set `CONFIG.avatar` to a picture of your own for the enter screen
 

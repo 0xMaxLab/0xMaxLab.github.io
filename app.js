@@ -63,7 +63,9 @@ const CONFIG = {
     "What's the point in living, when you can't be happy for someone.",
     "YURRRRRR!",
   ],
-  wallpapers: ["assets/bg/bg01.jpg"],   // add more paths to rotate between them
+  wallpapers: ["assets/bg/p3-train.jpg"],   // still image(s); also shown while the video loads
+  // animated wallpaper on top of the still image (set to null for images only)
+  wallpaperVideo: { mp4: "assets/bg/p3-train.mp4", webm: "assets/bg/p3-train.webm" },
   wallpaperSeconds: 30,
   workspaces: 5,
 };
@@ -91,7 +93,17 @@ const wall = {
     };
     img.src = list[i];
   },
+  video() {
+    const v = CONFIG.wallpaperVideo, el = $("#bg-video");
+    // skip on "reduce motion" and data-saver; the still image stays visible
+    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return;
+    el.innerHTML = [v.mp4 && `<source src="${v.mp4}" type="video/mp4">`, v.webm && `<source src="${v.webm}" type="video/webm">`].filter(Boolean).join("");
+    el.addEventListener("playing", () => el.classList.add("show"), { once: true });
+    el.load();
+    el.play().catch(() => {});   // autoplay blocked (e.g. iOS low-power mode) → still image
+  },
   start() {
+    this.video();
     this.next(); clearInterval(this.timer);
     if (CONFIG.wallpapers.length > 1) this.timer = setInterval(() => this.next(), CONFIG.wallpaperSeconds * 1000);
   },
@@ -421,8 +433,10 @@ const legalApp = {
            (Datenschutzbehörde, <a href="https://www.dsb.gv.at" target="_blank" rel="noopener">dsb.gv.at</a>).</p>
 
         <h2>Credits</h2>
-        <p>Wallpaper: "Scenic Valley in the Afternoon (SD1.5)" by VulcanSphere, public domain
-           (<a href="https://commons.wikimedia.org/wiki/File:Scenic_Valley_in_the_Afternoon_(SD1.5).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>).<br>
+        <p>Wallpaper: "Relaxing on Train" – fan artwork of Persona 3 Reload (© ATLUS / SEGA, artwork © its artist),
+           animated version via <a href="https://wallpaperwaifu.com/anime/relaxing-on-train-persona-3-reload-live-wallpaper-2707/" target="_blank" rel="noopener">wallpaperwaifu.com</a>.
+           Used as non-commercial fan content without any claim to ownership – rights holders can contact me
+           (see above) and it will be removed immediately.<br>
            Font: JetBrains Mono (SIL OFL 1.1). Icons: Font Awesome Free (CC BY 4.0 / SIL OFL 1.1 / MIT).<br>
            Brand icons are trademarks of their owners and only link to my profiles.</p>
       </div>`;

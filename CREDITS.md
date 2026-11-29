@@ -1,10 +1,10 @@
 # Credits
 
-## Wallpaper (`assets/bg/bg01.jpg`)
-"Scenic Valley in the Afternoon (SD1.5)" by VulcanSphere – **Public domain**
-(AI-generated with Stable Diffusion 1.5, released into the public domain by the uploader).
-Source: https://commons.wikimedia.org/wiki/File:Scenic_Valley_in_the_Afternoon_(SD1.5).jpg
-Resized to 1920px.
+## Wallpaper (`assets/bg/p3-train.*`)
+"Relaxing on Train" – fan artwork of **Persona 3 Reload** (© ATLUS / SEGA; artwork © its artist, signature bottom left).
+Animated version from https://wallpaperwaifu.com/anime/relaxing-on-train-persona-3-reload-live-wallpaper-2707/
+(their 15 s 720p preview, audio removed, MP4 re-encoded for Safari).
+**Not freely licensed** – used as non-commercial fan content; remove it if a rights holder asks.
 
 ## Font (`assets/vendor/jetbrains-mono/`)
 JetBrains Mono – SIL Open Font License 1.1 (see `OFL.txt`). Files from Fontsource.
