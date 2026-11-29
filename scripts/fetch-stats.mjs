@@ -59,7 +59,8 @@ const platforms = {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ client_id: Number(cid), client_secret: secret, grant_type: "client_credentials", scope: "public" }),
     });
-    const u = await getJson(`https://osu.ppy.sh/api/v2/users/${encodeURIComponent(user)}/osu`, {
+    const mode = env.OSU_MODE || "osu";   // osu | taiko | fruits | mania
+    const u = await getJson(`https://osu.ppy.sh/api/v2/users/${encodeURIComponent(user)}/${mode}`, {
       headers: { Authorization: `Bearer ${tok.access_token}`, Accept: "application/json" },
     });
     const s = u.statistics || {};

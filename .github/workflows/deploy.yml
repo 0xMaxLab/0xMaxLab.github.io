@@ -1,0 +1,63 @@
+# Builds the site, fetches live social stats into stats.json and deploys to GitHub Pages.
+# Runs on every push to main, every 30 minutes, and manually (Actions → "Deploy site" → Run workflow).
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build site folder
+        run: |
+          mkdir _site
+          cp -r index.html style.css app.js assets _site/
+
+      - name: Fetch live stats
+        env:
+          # --- your public IDs (edit these if they change) ---
+          GH_USER: 0xMaxLab
+          STEAM_ID: "76561198218851015"          # SteamID64 (process_bat) – a custom URL name works too
+          OSU_USER: "39361080"
+          OSU_MODE: osu                          # osu | taiko | fruits (catch) | mania
+          SPOTIFY_USER: 1jzfnu35hk3fsp6ny254dnglb
+          # --- keys from Settings → Secrets and variables → Actions ---
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
+          OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+        run: node scripts/fetch-stats.mjs _site/stats.json
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
