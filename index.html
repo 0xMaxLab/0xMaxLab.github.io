@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yourname@arch</title>
+  <!-- everything is self-hosted: no requests to Google, Cloudflare or other third parties -->
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Wallpaper layers (two for crossfading, like hyprlock's cross_fadetime) -->
+  <div id="bg-a" class="bg"></div>
+  <div id="bg-b" class="bg"></div>
+
+  <!-- ============ LOCKSCREEN (hyprlock) ============ -->
+  <section id="lock">
+    <div class="lock-blend"></div>
+    <div class="lock-time" id="lock-time">00:00</div>
+    <div class="lock-date" id="lock-date"></div>
+    <div class="lock-avatar-wrap">
+      <div class="lock-avatar" id="lock-avatar"></div>
+      <span class="status-dot" id="lock-status" hidden></span>
+    </div>
+    <div class="lock-dc" id="lock-dc"></div>
+    <button id="enter-btn" type="button">enter website</button>
+    <div class="lock-hint">click anywhere or press any key</div>
+    <div class="lock-fact" id="lock-fact"></div>
+    <button class="lock-legal" id="lock-legal" type="button">legal notice · privacy</button>
+  </section>
+
+  <!-- ============ DESKTOP ============ -->
+  <section id="desktop" hidden>
+    <!-- Waybar -->
+    <header id="waybar">
+      <div class="bar-left">
+        <div class="module" id="workspaces"></div>
+      </div>
+      <div class="bar-center">
+        <div class="module clickable" id="mod-clock" title="click: toggle date/time"></div>
+        <div class="module clickable" id="mod-volume" title="scroll / click"></div>
+      </div>
+      <div class="bar-right">
+        <div class="module clickable" id="mod-legal" title="legal notice / privacy"><i class="fa-solid fa-section"></i></div>
+        <div class="module clickable" id="mod-launcher" title="launcher"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="module clickable" id="mod-power" title="power"><i class="fa-solid fa-power-off"></i></div>
+        <div class="menu" id="power-menu" hidden>
+          <button data-power="lock"><i class="fa-solid fa-lock"></i> lock</button>
+          <button data-power="reboot"><i class="fa-solid fa-rotate-right"></i> reboot</button>
+          <button data-power="shutdown"><i class="fa-solid fa-power-off"></i> shutdown</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Window area -->
+    <main id="windows"></main>
+
+    <!-- Dock with the social icons -->
+    <nav id="dock"></nav>
+
+    <!-- Wofi-style launcher -->
+    <div id="launcher" hidden>
+      <div class="launcher-box">
+        <input id="launcher-input" placeholder="search apps..." autocomplete="off">
+        <ul id="launcher-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shutdown screen -->
+  <section id="off" hidden>
+    <pre id="off-log"></pre>
+    <button id="boot-btn">[ press to boot ]</button>
+  </section>
+
+  <!-- About-me (fastfetch) template -->
+  <template id="tpl-about">
+    <div class="fetch">
+      <pre class="arch-logo">                  -`
+                 .o+`
+                `ooo/
+               `+oooo:
+              `+oooooo:
+              -+oooooo+:
+            `/:-:++oooo+:
+           `/++++/+++++++:
+          `/++++++++++++++:
+         `/+++ooooooooooooo/`
+        ./ooosssso++osssssso+`
+       .oossssso-````/ossssss+`
+      -osssssso.      :ssssssso.
+     :osssssss/        osssso+++.
+    /ossssssss/        +ssssooo/-
+  `/ossssso+/:-        -:/+osssso+-
+ `+sso+:-`                 `.-/+oso:
+`++:.                           `-/+/
+.`                                 `/</pre>
+      <div class="fetch-info" id="fetch-info"></div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
