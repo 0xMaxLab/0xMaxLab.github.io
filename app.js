@@ -41,7 +41,7 @@ const CONFIG = {
     { id: "linkedin", name: "LinkedIn", icon: "fa-brands fa-linkedin", color: "#0a66c2",
       handle: "inactive", url: "https://www.linkedin.com/in/maximilian-schwarz-nerd/",
       text: "work, experience and projects",
-      stats: { connections: "0", followers: "0" } },
+      stats: {} },
     { id: "osu", name: "osu!", icon: "icon-osu", color: "#ff66aa",
       handle: "jumping for the win", url: "https://osu.ppy.sh/users/39361080",
       text: "click the circles",
