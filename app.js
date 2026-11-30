@@ -728,6 +728,28 @@ const discord = {
   },
   fmt(ms) { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ":" + pad(m) : m) + ":" + pad(s % 60); },
 
+  // compact activity line for the enter screen: Spotify song or current game
+  lockActivity(d) {
+    if (d.listening_to_spotify && d.spotify) {
+      const sp = d.spotify, t = sp.timestamps || {};
+      return `<div class="la">
+        ${sp.album_art_url ? `<img src="${esc(sp.album_art_url)}" alt="">` : `<i class="fa-brands fa-spotify"></i>`}
+        <div class="t"><div><i class="fa-brands fa-spotify"></i> <b>${esc(sp.song)}</b></div><div>${esc(sp.artist)}</div>
+          ${t.start && t.end ? `<div class="dc-bar"><span data-start="${t.start}" data-end="${t.end}"></span></div>` : ""}
+        </div></div>`;
+    }
+    const verb = { 0: "playing", 1: "streaming", 3: "watching", 5: "competing in" };
+    const a = (d.activities || []).find((x) => x.type in verb);
+    if (!a) return "";
+    const img = this.asset(a.application_id, a.assets?.large_image);
+    return `<div class="la">
+      ${img ? `<img src="${esc(img)}" alt="">` : `<i class="fa-solid fa-gamepad"></i>`}
+      <div class="t"><div>${verb[a.type]} <b>${esc(a.name)}</b></div>
+        ${a.details ? `<div>${esc(a.details)}</div>` : ""}
+        ${a.timestamps?.start ? `<div><span data-since="${a.timestamps.start}"></span> elapsed</div>` : ""}
+      </div></div>`;
+  },
+
   activities(d) {
     const out = [];
     if (d.listening_to_spotify && d.spotify) {
@@ -762,7 +784,7 @@ const discord = {
     $("#lock-avatar").innerHTML = `<img src="${esc(this.avatar(u))}" alt="">`;
     const dot = $("#lock-status"); dot.hidden = false; dot.className = "status-dot " + st; dot.title = this.STATUS[st] || st;
     const cs = this.customStatus(d);
-    $("#lock-dc").innerHTML = `<div class="n">${esc(name)}</div>${cs ? `<div class="cs">${cs}</div>` : ""}`;
+    $("#lock-dc").innerHTML = `<div class="n">${esc(name)}</div>${cs ? `<div class="cs">${cs}</div>` : ""}${this.lockActivity(d)}`;
     // discord window(s)
     document.querySelectorAll("[data-dc]").forEach((el) => {
       el.hidden = false; el.closest(".social")?.classList.add("has-dc");

@@ -11,7 +11,10 @@ const fmt = (n) => Number(n).toLocaleString("en-US");
 
 async function getJson(url, opts = {}) {
   const res = await fetch(url, { ...opts, headers: { "User-Agent": "socials-site-stats", ...(opts.headers || {}) } });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url.split("?")[0]}`);
+  if (!res.ok) {   // include the API's own error message (no secrets in it) to make the log useful
+    const body = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+    throw new Error(`${res.status} ${res.statusText} for ${url.split("?")[0]}${body ? " → " + body : ""}`);
+  }
   return res.json();
 }
 
@@ -83,9 +86,21 @@ const platforms = {
       body: "grant_type=client_credentials",
     });
     const headers = { Authorization: `Bearer ${tok.access_token}` };
-    const profile = await getJson(`https://api.spotify.com/v1/users/${encodeURIComponent(user)}`, { headers });
-    const lists = await getJson(`https://api.spotify.com/v1/users/${encodeURIComponent(user)}/playlists?limit=1`, { headers });
-    return { followers: fmt(profile.followers?.total ?? 0), playlists: fmt(lists.total ?? 0) };
+    const base = `https://api.spotify.com/v1/users/${encodeURIComponent(user)}`;
+    // fetch each value separately so one restricted endpoint doesn't hide the other
+    const stats = {}, errors = [];
+    try {
+      const profile = await getJson(base, { headers });
+      if (profile.followers?.total !== undefined) stats.followers = fmt(profile.followers.total);
+      else errors.push("profile has no follower count (field not available for this app)");
+    } catch (e) { errors.push("followers: " + e.message); }
+    try {
+      const lists = await getJson(`${base}/playlists?limit=1`, { headers });
+      stats.playlists = fmt(lists.total ?? 0);
+    } catch (e) { errors.push("playlists: " + e.message); }
+    for (const e of errors) console.warn(`  spotify ${e}`);
+    if (!Object.keys(stats).length) throw new Error("no Spotify data (see messages above)");
+    return stats;
   },
 };
 
