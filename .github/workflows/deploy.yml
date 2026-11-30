@@ -43,7 +43,6 @@ jobs:
           STEAM_ID: "76561198218851015"          # SteamID64 (process_bat) – a custom URL name works too
           OSU_USER: "39361080"
           OSU_MODE: osu                          # osu | taiko | fruits (catch) | mania
-          SPOTIFY_USER: 1jzfnu35hk3fsp6ny254dnglb
           # --- keys from Settings → Secrets and variables → Actions ---
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
@@ -51,6 +50,7 @@ jobs:
           OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}   # from scripts/spotify-auth.mjs
         run: node scripts/fetch-stats.mjs _site/stats.json
 
       - uses: actions/configure-pages@v5

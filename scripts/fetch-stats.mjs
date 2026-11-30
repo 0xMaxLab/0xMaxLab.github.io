@@ -75,29 +75,29 @@ const platforms = {
   },
 
   async spotify() {
-    const { SPOTIFY_CLIENT_ID: cid, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_USER: user } = env;
-    if (!cid || !secret || !user) return null;
+    // Logs in as you via a refresh token (scripts/spotify-auth.mjs). Since Feb 2026, Spotify blocks
+    // the app-only "client credentials" login for this data in development mode (403 Forbidden).
+    const { SPOTIFY_CLIENT_ID: cid, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_REFRESH_TOKEN: refresh } = env;
+    if (!cid || !secret || !refresh) return null;
     const tok = await getJson("https://accounts.spotify.com/api/token", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         Authorization: "Basic " + Buffer.from(`${cid}:${secret}`).toString("base64"),
       },
-      body: "grant_type=client_credentials",
+      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refresh }).toString(),
     });
     const headers = { Authorization: `Bearer ${tok.access_token}` };
-    const base = `https://api.spotify.com/v1/users/${encodeURIComponent(user)}`;
-    // fetch each value separately so one restricted endpoint doesn't hide the other
+    const api = "https://api.spotify.com/v1/me";
+    // fetch each value separately so one restricted endpoint doesn't hide the others
     const stats = {}, errors = [];
-    try {
-      const profile = await getJson(base, { headers });
-      if (profile.followers?.total !== undefined) stats.followers = fmt(profile.followers.total);
-      else errors.push("profile has no follower count (field not available for this app)");
-    } catch (e) { errors.push("followers: " + e.message); }
-    try {
-      const lists = await getJson(`${base}/playlists?limit=1`, { headers });
-      stats.playlists = fmt(lists.total ?? 0);
-    } catch (e) { errors.push("playlists: " + e.message); }
+    const tryGet = async (label, url, pick) => {
+      try { const v = pick(await getJson(url, { headers })); if (v !== undefined) stats[label] = fmt(v); }
+      catch (e) { errors.push(`${label}: ${e.message}`); }
+    };
+    await tryGet("followers", api, (d) => d.followers?.total);
+    await tryGet("following", `${api}/following?type=artist&limit=1`, (d) => d.artists?.total);
+    await tryGet("playlists", `${api}/playlists?limit=1`, (d) => d.total);
     for (const e of errors) console.warn(`  spotify ${e}`);
     if (!Object.keys(stats).length) throw new Error("no Spotify data (see messages above)");
     return stats;

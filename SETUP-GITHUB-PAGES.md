@@ -63,13 +63,21 @@ Names must match exactly. Skip any platform you don't want – it just keeps you
 2. Name: anything (e.g. `socials-site`), Callback URL: `https://0xmaxlab.github.io/`.
 3. Copy **Client ID** → `OSU_CLIENT_ID`, **Client Secret** → `OSU_CLIENT_SECRET`.
 
-### Spotify → `SPOTIFY_CLIENT_ID` + `SPOTIFY_CLIENT_SECRET`
-1. https://developer.spotify.com/dashboard → **Create app**.
-2. Name/description: anything, Redirect URI: `https://0xmaxlab.github.io/`, API: **Web API**.
-3. App → **Settings** → copy **Client ID** → `SPOTIFY_CLIENT_ID`, **Client secret** → `SPOTIFY_CLIENT_SECRET`.
-
-> Spotify has tightened its developer rules over time (e.g. development-mode apps may need the
-> owner to have Premium). If the Spotify step fails in the logs, that's the likely reason – the rest still works.
+### Spotify → `SPOTIFY_CLIENT_ID` + `SPOTIFY_CLIENT_SECRET` + `SPOTIFY_REFRESH_TOKEN`
+Needs **Spotify Premium** (required for developer apps since Feb 2026). The script logs in as you,
+because Spotify blocks app-only access to this data (403 Forbidden).
+1. https://developer.spotify.com/dashboard → **Create app** (Web API).
+2. App → **Settings → Edit → Redirect URIs** → add `http://127.0.0.1:8888/callback` → **Save**.
+3. Copy **Client ID** → `SPOTIFY_CLIENT_ID`, **Client secret** → `SPOTIFY_CLIENT_SECRET`.
+4. Get the refresh token once, in your own terminal:
+   ```bash
+   cd ~/work/hawk/0xMaxLab.github.io
+   read -rp  "Spotify client ID: " SPOTIFY_CLIENT_ID; export SPOTIFY_CLIENT_ID
+   read -rsp "Spotify client secret: " SPOTIFY_CLIENT_SECRET; echo; export SPOTIFY_CLIENT_SECRET
+   node scripts/spotify-auth.mjs
+   ```
+   Log in / click **Agree** in the browser → the terminal prints a token → secret `SPOTIFY_REFRESH_TOKEN`.
+   Stats: followers, following (artists), playlists.
 
 After adding secrets: **Actions → Deploy site → Run workflow** and open the run's
 **Fetch live stats** step. You'll see one line per platform:
@@ -78,10 +86,10 @@ After adding secrets: **Actions → Deploy site → Run workflow** and open the 
 ✓ github { repos: '6', stars: '3', followers: '6' }
 ✓ steam { level: '..', games: '..', hours: '..' }
 ✗ osu: 401 Unauthorized ...      ← wrong/missing secret
-- spotify: skipped (no credentials/user configured)
+✓ spotify { followers: '..', following: '..', playlists: '..' }
 ```
 
-The IDs used (GitHub user, Steam name, osu! ID, Spotify user ID) are in
+The IDs used (GitHub user, Steam ID, osu! ID) are in
 `.github/workflows/deploy.yml` under `env:` – edit them there if they change.
 
 ## 6. Discord live status
